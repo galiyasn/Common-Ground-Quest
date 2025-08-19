@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Common Ground Quest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease-in-out;
+        }
+        .btn {
+            display: inline-block;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+        }
+        .option-btn {
+            border: 2px solid #e5e7eb;
+            width: 100%;
+        }
+        .option-btn.selected {
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+            color: #4f46e5;
+        }
+        .screen {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            animation: fadeIn 0.5s;
+        }
+        .screen.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <!-- Screen 1: Welcome -->
+    <div id="welcome-screen" class="screen active flex-col items-center justify-center p-4">
+        <div class="card text-center w-full max-w-md">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Common Ground Quest</h1>
+            <p class="text-gray-600 mb-6">Let's get to know each other!</p>
+            <div class="w-full">
+                <input type="text" id="name-input" placeholder="Enter your first name" class="w-full px-4 py-3 border border-gray-300 rounded-lg mb-4 text-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                <button id="start-btn" class="btn btn-primary w-full text-lg">Let's Go!</button>
+                 <p id="name-error" class="text-red-500 text-sm mt-2 hidden">Please enter your name!</p>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <p class="text-gray-500 text-sm">Your User ID:</p>
+            <p id="user-id-display" class="text-gray-700 font-mono bg-white px-2 py-1 rounded text-xs"></p>
+        </div>
+    </div>
+
+    <!-- Screen 2: Questions -->
+    <div id="questions-screen" class="screen flex-col items-center justify-center p-4">
+        <div class="card w-full max-w-2xl">
+            <div id="question-container">
+                <!-- Questions will be injected here -->
+            </div>
+            <div class="flex justify-between items-center mt-6">
+                <button id="prev-btn" class="btn bg-gray-200 text-gray-700 hover:bg-gray-300">Previous</button>
+                <div id="progress-text" class="text-sm text-gray-500">1 / 5</div>
+                <button id="next-btn" class="btn btn-primary">Next</button>
+                <button id="submit-btn" class="btn btn-primary hidden">Finish!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 3: Waiting Room -->
+    <div id="waiting-screen" class="screen flex-col items-center justify-center p-4 text-center">
+        <div class="card w-full max-w-lg">
+            <h2 class="text-2xl font-bold text-gray-800">Great Job!</h2>
+            <p class="text-gray-600 mt-2 mb-6">Waiting for the rest of the class to finish their profiles.</p>
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500 mx-auto"></div>
+            <div class="mt-6">
+                <h3 class="font-semibold text-gray-700">Finished Students:</h3>
+                <div id="finished-students-list" class="mt-2 text-left grid grid-cols-2 md:grid-cols-3 gap-2 text-gray-600">
+                    <!-- List of students who finished -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 4: Quest Board -->
+    <div id="quest-screen" class="screen flex-col items-center justify-center p-4 w-full h-full">
+        <div class="w-full max-w-7xl h-full flex flex-col md:flex-row gap-6 p-4">
+            <!-- Left Panel: My Quests -->
+            <div class="card w-full md:w-1/3 flex-shrink-0 flex flex-col">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Your Quests</h2>
+                <p class="text-sm text-gray-500 mb-4">Find classmates who share a common ground with you. Talk to them and check off your quests!</p>
+                <div id="quest-list" class="space-y-4 overflow-y-auto">
+                    <!-- Quests will be injected here -->
+                </div>
+            </div>
+            <!-- Right Panel: Classmates -->
+            <div class="card w-full md:w-2/3 flex flex-col">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Class Roster</h2>
+                <div id="classmates-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 overflow-y-auto p-2">
+                    <!-- Classmates will be injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for classmate details -->
+    <div id="classmate-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
+        <div class="card w-full max-w-md relative">
+            <button id="close-modal-btn" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">&times;</button>
+            <div id="modal-content">
+                <!-- Content injected by JS -->
+            </div>
+        </div>
+    </div>
+
+
+    <script type="module">
+        // Firebase Imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- App Configuration ---
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "YOUR_API_KEY", authDomain: "YOUR_AUTH_DOMAIN", projectId: "YOUR_PROJECT_ID" };
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'common-ground-quest';
+        
+        // --- Firebase Initialization ---
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- DOM Elements ---
+        const screens = {
+            welcome: document.getElementById('welcome-screen'),
+            questions: document.getElementById('questions-screen'),
+            waiting: document.getElementById('waiting-screen'),
+            quest: document.getElementById('quest-screen'),
+        };
+        const startBtn = document.getElementById('start-btn');
+        const nameInput = document.getElementById('name-input');
+        const nameError = document.getElementById('name-error');
+        const userIdDisplay = document.getElementById('user-id-display');
+        const questionContainer = document.getElementById('question-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressText = document.getElementById('progress-text');
+        const finishedStudentsList = document.getElementById('finished-students-list');
+        const questList = document.getElementById('quest-list');
+        const classmatesGrid = document.getElementById('classmates-grid');
+        const modal = document.getElementById('classmate-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const modalContent = document.getElementById('modal-content');
+
+        // --- Game State & Data ---
+        let currentUser = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = {};
+        let allProfiles = [];
+
+        const questions = [
+            { id: 'superpower', text: 'If you could have any superpower, which would you choose?', options: ['Flight', 'Invisibility', 'Super Strength', 'Teleportation'] },
+            { id: 'vacation', text: 'What is your dream vacation spot?', options: ['A sunny beach', 'A snowy mountain', 'A bustling city', 'A quiet forest'] },
+            { id: 'music', text: 'What kind of music is your favorite?', options: ['Pop / Top 40', 'Hip Hop / R&B', 'Rock / Alternative', 'Country / Folk'] },
+            { id: 'subject', text: 'Which school subject are you most excited about?', options: ['Science / Math', 'History / English', 'Arts / Music', 'PE / Sports'] },
+            { id: 'hobby', text: 'What do you do for fun?', options: ['Play video games', 'Read or write', 'Play sports', 'Hang out with friends'] }
+        ];
+
+        // --- Functions ---
+
+        /**
+         * Switches the visible screen.
+         * @param {string} screenName - The key of the screen to show.
+         */
+        function showScreen(screenName) {
+            Object.values(screens).forEach(screen => screen.classList.remove('active'));
+            if (screens[screenName]) {
+                screens[screenName].classList.add('active');
+            }
+        }
+
+        /**
+         * Renders the current question.
+         */
+        function renderQuestion() {
+            const question = questions[currentQuestionIndex];
+            let optionsHtml = question.options.map(option => `
+                <button class="btn option-btn p-4 text-left" data-answer="${option}">
+                    ${option}
+                </button>
+            `).join('');
+
+            questionContainer.innerHTML = `
+                <h2 class="text-2xl font-bold text-center mb-6">${question.text}</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${optionsHtml}
+                </div>
+            `;
+
+            // Add event listeners to new buttons
+            questionContainer.querySelectorAll('.option-btn').forEach(btn => {
+                // Highlight previously selected answer
+                if(userAnswers[question.id] === btn.dataset.answer) {
+                    btn.classList.add('selected');
+                }
+                btn.addEventListener('click', () => {
+                    // Remove selection from others
+                    questionContainer.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+                    // Select this one
+                    btn.classList.add('selected');
+                    userAnswers[question.id] = btn.dataset.answer;
+                });
+            });
+            updateNavigation();
+        }
+
+        /**
+         * Updates the navigation buttons and progress text.
+         */
+        function updateNavigation() {
+            progressText.textContent = `${currentQuestionIndex + 1} / ${questions.length}`;
+            prevBtn.style.visibility = currentQuestionIndex === 0 ? 'hidden' : 'visible';
+            nextBtn.style.display = currentQuestionIndex === questions.length - 1 ? 'none' : 'block';
+            submitBtn.style.display = currentQuestionIndex === questions.length - 1 ? 'block' : 'none';
+        }
+
+        /**
+         * Saves the user's profile to Firestore.
+         */
+        async function submitProfile() {
+            if (!currentUser || !currentUser.uid) {
+                console.error("No user authenticated.");
+                return;
+            }
+            const profileData = {
+                name: nameInput.value.trim(),
+                answers: userAnswers,
+                id: currentUser.uid,
+                timestamp: new Date()
+            };
+            try {
+                const profileCollectionPath = `/artifacts/${appId}/public/data/profiles`;
+                await setDoc(doc(db, profileCollectionPath, currentUser.uid), profileData);
+                showScreen('waiting');
+            } catch (error) {
+                console.error("Error writing document: ", error);
+            }
+        }
+
+        /**
+         * Generates quests for the current user based on their answers.
+         */
+        function generateQuests() {
+            const myProfile = allProfiles.find(p => p.id === currentUser.uid);
+            if (!myProfile) return;
+
+            let generatedQuests = [];
+            
+            // Find one quest for each answer
+            for (const question of questions) {
+                const myAnswer = myProfile.answers[question.id];
+                const othersWithSameAnswer = allProfiles.filter(p => p.id !== currentUser.uid && p.answers[question.id] === myAnswer);
+                
+                if (othersWithSameAnswer.length > 0) {
+                     generatedQuests.push({
+                        text: `Find someone who also chose <strong>"${myAnswer}"</strong>.`,
+                        found: false,
+                        answer: myAnswer,
+                        questionId: question.id,
+                        matches: othersWithSameAnswer.map(p => p.name)
+                    });
+                } else {
+                     generatedQuests.push({
+                        text: `You were the only one to choose <strong>"${myAnswer}"</strong>! Share why it's a great choice.`,
+                        found: false,
+                        answer: myAnswer,
+                        questionId: question.id,
+                        matches: []
+                    });
+                }
+            }
+
+            // Shuffle and take a few quests to not overwhelm
+            const finalQuests = generatedQuests.sort(() => 0.5 - Math.random()).slice(0, 3);
+
+            questList.innerHTML = finalQuests.map((quest, index) => `
+                <div class="border rounded-lg p-3 bg-gray-50">
+                    <label for="quest-${index}" class="flex items-start cursor-pointer">
+                        <input type="checkbox" id="quest-${index}" class="mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                        <span class="ml-3 text-gray-700">${quest.text}</span>
+                    </label>
+                </div>
+            `).join('');
+        }
+        
+        /**
+         * Renders the grid of all classmates.
+         */
+        function renderClassmates() {
+            // Sort by name alphabetically
+            const sortedProfiles = [...allProfiles].sort((a, b) => a.name.localeCompare(b.name));
+
+            classmatesGrid.innerHTML = sortedProfiles.map(profile => `
+                <button class="btn bg-white border-2 border-gray-200 text-gray-700 hover:bg-indigo-50 hover:border-indigo-400 p-2 text-center" data-id="${profile.id}">
+                    ${profile.name}
+                </button>
+            `).join('');
+
+            // Add event listeners
+            classmatesGrid.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => showClassmateDetails(btn.dataset.id));
+            });
+        }
+
+        /**
+         * Shows a modal with a classmate's answers.
+         * @param {string} profileId - The ID of the profile to show.
+         */
+        function showClassmateDetails(profileId) {
+            const profile = allProfiles.find(p => p.id === profileId);
+            if (!profile) return;
+            
+            modalContent.innerHTML = `
+                <h3 class="text-2xl font-bold mb-4 text-center text-indigo-600">${profile.name}'s Profile</h3>
+                <ul class="space-y-3">
+                    ${questions.map(q => `
+                        <li class="p-3 bg-gray-50 rounded-lg">
+                            <p class="font-semibold text-gray-800">${q.text}</p>
+                            <p class="text-indigo-700">${profile.answers[q.id] || 'No answer'}</p>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // --- Event Listeners ---
+        startBtn.addEventListener('click', () => {
+            const name = nameInput.value.trim();
+            if (name) {
+                nameError.classList.add('hidden');
+                showScreen('questions');
+                renderQuestion();
+            } else {
+                nameError.classList.remove('hidden');
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            // Check if an answer was selected
+            if (!userAnswers[questions[currentQuestionIndex].id]) {
+                alert('Please select an answer!');
+                return;
+            }
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        });
+
+        submitBtn.addEventListener('click', () => {
+            if (!userAnswers[questions[currentQuestionIndex].id]) {
+                alert('Please select an answer!');
+                return;
+            }
+            submitProfile();
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        });
+        
+        // Close modal on outside click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                 modal.classList.add('hidden');
+                 modal.classList.remove('flex');
+            }
+        });
+
+        // --- Main Execution ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                userIdDisplay.textContent = user.uid;
+
+                // Listen for all profiles in real-time
+                const profileCollectionPath = `/artifacts/${appId}/public/data/profiles`;
+                onSnapshot(collection(db, profileCollectionPath), (snapshot) => {
+                    allProfiles = snapshot.docs.map(doc => doc.data());
+                    
+                    // Update waiting room list
+                    finishedStudentsList.innerHTML = allProfiles.map(p => `<div class="bg-gray-100 p-1 rounded">${p.name}</div>`).join('');
+                    
+                    // Check if everyone is done (teacher can decide when to move on)
+                    // For this demo, let's start the quest when at least 2 people are done.
+                    // In a real class, the teacher would tell everyone to start the quest phase.
+                    // We can simulate this by checking if the current user is already on the quest screen.
+                    const myProfile = allProfiles.find(p => p.id === currentUser.uid);
+                    if (myProfile && screens.waiting.classList.contains('active')) {
+                        // Let's add a button for the teacher to start the game for everyone
+                        // For simplicity here, we will auto-start after a certain number.
+                        if (allProfiles.length >= 2) { // Teacher can change this number
+                            showScreen('quest');
+                            generateQuests();
+                            renderClassmates();
+                        }
+                    } else if (screens.quest.classList.contains('active')) {
+                        // If we are already on the quest screen, just update the data
+                        renderClassmates();
+                    }
+                });
+
+            } else {
+                // If no user, sign in anonymously
+                signInAnonymously(auth).catch((error) => {
+                    console.error("Anonymous sign-in failed:", error);
+                });
+            }
+        });
+
+    </script>
+</body>
+</html>
